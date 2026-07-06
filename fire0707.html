@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화재수신기 신호 이력관리 대시보드 | 평택안전방재반</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --lg-red:#A50034; --charcoal:#3F3F3F; --ink:#2b3440; --sub:#6b7684;
+    --line:#e5e2de; --bg:#f6f5f3; --card:#ffffff;
+    --fault:#e0a800; --fault-bg:#fff8e5; --fault-line:#e0a800;   /* 고장 = 노랑 */
+    --watch:#2f6db5; --watch-bg:#e8f0fa; --watch-line:#2f6db5;   /* 감시 = 파랑 */
+    --green:#1e8e4e; --blue:#2f6db5; --amber:#e08a00;
+    --siemens:#A50034; --honeywell:#6B6B6B;
+    --open-bg:#fdeef0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Pretendard',-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  .wrap{max-width:1320px;margin:0 auto;padding:24px 20px 60px}
+
+  header{background:var(--lg-red);color:#fff;border-radius:12px;padding:22px 26px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+  header h1{font-size:21px;font-weight:800;letter-spacing:-.3px}
+  header .sub{font-size:12.5px;color:#f2ccd8;margin-top:5px}
+  .daily-strip{display:flex;gap:10px;flex-wrap:wrap}
+  .daily-strip .chip{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:9px 15px;text-align:center;min-width:96px}
+  .daily-strip .chip b{display:block;font-size:20px;font-weight:800;margin-top:2px}
+  .daily-strip .chip span{font-size:11.5px;color:#f2ccd8}
+  .chip.hot{background:#fff;border-color:#fff}.chip.hot span{color:var(--lg-red);font-weight:700}.chip.hot b{color:var(--lg-red)}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--charcoal);border-radius:10px;padding:16px 18px}
+  .kpi .label{font-size:12.5px;color:var(--sub);font-weight:600}
+  .kpi .num{font-size:30px;font-weight:800;margin-top:6px;letter-spacing:-.5px}
+  .kpi .meta{font-size:12px;color:var(--sub);margin-top:4px}
+  .kpi.k-fault{border-top-color:var(--fault)} .kpi.k-fault .num{color:var(--fault)}
+  .kpi.k-watch{border-top-color:var(--watch)} .kpi.k-watch .num{color:var(--watch)}
+  .kpi.k-open{border-top-color:var(--lg-red);background:var(--open-bg)} .kpi.k-open .num{color:var(--lg-red)}
+
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-top:18px}
+  section h2{font-size:15.5px;font-weight:800;color:var(--lg-red);padding-bottom:10px;border-bottom:2px solid var(--lg-red);margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  section h2 .no{background:var(--lg-red);color:#fff;width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+  section h2 .hint{font-size:11.5px;font-weight:500;color:var(--sub);margin-left:auto}
+
+  /* 고장/감시 관리 현황 카드 */
+  .fw-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .fw{border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+  .fw .fw-head{padding:11px 16px;font-weight:800;font-size:14px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+  .fw.fault .fw-head{background:var(--fault)}
+  .fw.watch .fw-head{background:var(--watch)}
+  .fw .fw-head .big{font-size:22px}
+  .fw .fw-body{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+  .fw .cell{background:#fff;padding:12px 14px;text-align:center}
+  .fw .cell .lab{font-size:12px;color:var(--sub)}
+  .fw .cell .val{font-size:20px;font-weight:800;margin-top:3px}
+  .fw.fault .cell .val{color:var(--fault)}
+  .fw.watch .cell .val{color:var(--watch)}
+  .fw .fw-foot{padding:9px 16px;background:#fafafa;font-size:12px;color:var(--sub);border-top:1px solid var(--line)}
+
+  /* 수신기 세부 박스 */
+  .rcv-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rcv-card{border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+  .rcv-card .rc-head{padding:11px 16px;font-weight:800;font-size:14px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+  .rcv-card.s .rc-head{background:var(--siemens)}
+  .rcv-card.h .rc-head{background:var(--honeywell)}
+  .rc-head .cnt{font-size:13px;font-weight:600;opacity:.95}
+  .rc-sub{display:flex;gap:0;border-bottom:1px solid var(--line)}
+  .rc-sub div{flex:1;text-align:center;padding:8px;font-size:12px;font-weight:700}
+  .rc-sub .f{color:var(--fault);background:var(--fault-bg)}
+  .rc-sub .w{color:var(--watch);background:var(--watch-bg)}
+  .rc-list{max-height:340px;overflow-y:auto}
+  .rc-item{padding:9px 14px;border-bottom:1px solid #f0eeeb;display:flex;gap:10px;align-items:flex-start;font-size:12.5px}
+  .rc-item:last-child{border-bottom:none}
+  .rc-item .tag{flex-shrink:0;padding:2px 7px;border-radius:5px;font-size:10.5px;font-weight:700;margin-top:1px}
+  .rc-item .tag.f{background:var(--fault-bg);color:var(--fault)}
+  .rc-item .tag.w{background:var(--watch-bg);color:var(--watch)}
+  .rc-item .txt{flex:1}
+  .rc-item .txt .nm{font-weight:700}
+  .rc-item .txt .meta{color:var(--sub);font-size:11.5px;margin-top:2px}
+  .rc-item .due{flex-shrink:0;font-size:11px;font-weight:700;color:var(--blue)}
+  .rc-item .due.aug{color:var(--amber)}
+
+  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+  .b-fault{background:var(--fault-bg);color:var(--fault)}
+  .b-watch{background:var(--watch-bg);color:var(--watch)}
+  .b-cat{background:#f2f0ee;color:var(--charcoal);border:1px solid #ddd8d3}
+
+  .chart-box{position:relative;height:340px}
+
+  table{width:100%;border-collapse:collapse;font-size:12.8px}
+  thead th{background:var(--charcoal);color:#fff;padding:9px 9px;font-weight:700;font-size:12px;text-align:left;white-space:nowrap}
+  tbody td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:center}
+  tbody td.l{text-align:left}
+  .tbl-scroll{overflow-x:auto}
+
+  .heat-scroll{overflow-x:auto}
+  .heat{border-collapse:collapse;width:100%;min-width:620px;font-size:12.5px}
+  .heat th{background:var(--charcoal);color:#fff;padding:8px 8px;font-size:12px;white-space:nowrap}
+  .heat td{border:1px solid #ece8e3;text-align:center;padding:9px 6px;font-variant-numeric:tabular-nums}
+  .heat td.rowh{background:#f2f0ee;font-weight:700;text-align:left;padding-left:10px;white-space:nowrap}
+  .heat td.tot{background:#eae6e2;font-weight:800}
+
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:12.5px;line-height:1.75}
+  .legend .lg h3{font-size:13px;font-weight:800;margin-bottom:6px}
+  .legend .lg.s h3{color:var(--siemens)} .legend .lg.h h3{color:var(--honeywell)}
+  .legend b{color:var(--charcoal)}
+  .color-key{display:flex;gap:16px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px}
+  .color-key span{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+  .color-key .dot{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .color-key .dot.f{background:var(--fault)} .color-key .dot.w{background:var(--watch)}
+
+  /* 입력 폼 */
+  .input-section{border:2px solid var(--lg-red);border-radius:12px;background:#fff;margin-top:22px;padding:20px 22px}
+  .input-section h2{color:var(--lg-red);border-bottom:2px solid var(--lg-red)}
+  .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:16px}
+  .form-card{border:1.5px solid var(--line);border-radius:10px;padding:14px}
+  .form-card .fc-title{font-weight:800;font-size:13.5px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .form-card.s .fc-title{color:var(--siemens)}
+  .form-card.h .fc-title{color:var(--honeywell)}
+  .frow{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px;align-items:center;margin-bottom:8px}
+  .frow label{font-size:12px;font-weight:700}
+  .frow label.f{color:var(--fault)} .frow label.w{color:var(--watch)}
+  .frow input{width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:7px;font-family:inherit;font-size:14px;text-align:center}
+  .frow input:focus{outline:none;border-color:var(--lg-red)}
+  .form-detail{margin-top:10px}
+  .form-detail summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--sub)}
+  .fd-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .fd-row select,.fd-row input{padding:6px 8px;border:1.5px solid var(--line);border-radius:6px;font-family:inherit;font-size:12.5px}
+  .fd-row input.grow{flex:1;min-width:120px}
+  .btn{padding:7px 14px;border:none;border-radius:7px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;color:#fff;background:var(--lg-red)}
+  .btn.ghost{background:#fff;color:var(--lg-red);border:1.5px solid var(--lg-red)}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .form-note{font-size:11.5px;color:var(--sub);flex:1;min-width:200px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--charcoal);color:#fff;padding:11px 20px;border-radius:9px;font-weight:700;font-size:13px;transition:transform .3s;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  .foot{margin-top:22px;font-size:11.5px;color:var(--sub);text-align:center;line-height:1.7}
+
+  @media(max-width:900px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .fw-grid,.rcv-grid,.form-grid,.legend{grid-template-columns:1fr}
+    header{flex-direction:column;align-items:flex-start}
+    .frow{grid-template-columns:auto 1fr;gap:6px}
+  }
+  @media print{
+    body{background:#fff}.input-section{display:none}
+    section,.kpi{break-inside:avoid;border-color:#bbb}
+    header,thead th,.heat th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>화재수신기 신호 이력관리 대시보드</h1>
+      <div class="sub">평택 안전방재반 · 장애 개선 Zero 일일보고 · 조회 <span id="asof"></span></div>
+    </div>
+    <div class="daily-strip">
+      <div class="chip"><span>고장 신호</span><b id="d-fault">0</b></div>
+      <div class="chip"><span>감시 신호</span><b id="d-watch">0</b></div>
+      <div class="chip hot"><span>현재 미결</span><b id="d-open">0</b></div>
+    </div>
+  </header>
+
+  <!-- 1. 전체 신호 관리 현황 -->
+  <section>
+    <h2><span class="no">1</span>전체 신호 관리 현황 <span class="hint">전체 접수 대비 개선/미결 요약</span></h2>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">누적 신호 접수</div>
+        <div class="num" id="k-total">0</div>
+        <div class="meta" id="k-total-meta"></div>
+      </div>
+      <div class="kpi k-fault">
+        <div class="label">고장 신호</div>
+        <div class="num" id="k-fault">0</div>
+        <div class="meta" id="k-fault-meta"></div>
+      </div>
+      <div class="kpi k-watch">
+        <div class="label">감시 신호</div>
+        <div class="num" id="k-watch">0</div>
+        <div class="meta" id="k-watch-meta"></div>
+      </div>
+      <div class="kpi k-open">
+        <div class="label">현재 미결 (개선 대기) ⚠</div>
+        <div class="num" id="k-open">0</div>
+        <div class="meta" id="k-open-meta"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 고장/감시 신호 관리 현황 -->
+  <section>
+    <h2><span class="no">2</span>고장/감시 신호 관리 현황 <span class="hint">신호 종류별 접수 · 미결 · 완료 예정</span></h2>
+    <div class="fw-grid">
+      <div class="fw fault">
+        <div class="fw-head"><span>■ 고장 신호</span><span class="big" id="fw-fault-total">0건</span></div>
+        <div class="fw-body">
+          <div class="cell"><div class="lab">현재 미결</div><div class="val" id="fw-fault-open">0</div></div>
+          <div class="cell"><div class="lab">개선 완료</div><div class="val" id="fw-fault-done">0</div></div>
+          <div class="cell"><div class="lab">지멘스</div><div class="val" id="fw-fault-s">0</div></div>
+          <div class="cell"><div class="lab">하니웰</div><div class="val" id="fw-fault-h">0</div></div>
+        </div>
+        <div class="fw-foot" id="fw-fault-foot"></div>
+      </div>
+      <div class="fw watch">
+        <div class="fw-head"><span>■ 감시 신호</span><span class="big" id="fw-watch-total">0건</span></div>
+        <div class="fw-body">
+          <div class="cell"><div class="lab">현재 미결</div><div class="val" id="fw-watch-open">0</div></div>
+          <div class="cell"><div class="lab">개선 완료</div><div class="val" id="fw-watch-done">0</div></div>
+          <div class="cell"><div class="lab">지멘스</div><div class="val" id="fw-watch-s">0</div></div>
+          <div class="cell"><div class="lab">하니웰</div><div class="val" id="fw-watch-h">0</div></div>
+        </div>
+        <div class="fw-foot" id="fw-watch-foot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 수신기별 입력 신호 세부 내용 -->
+  <section>
+    <h2><span class="no">■</span>수신기별 입력 신호 세부 내용 <span class="hint">지멘스 / 하니웰 · 고장(노랑) · 감시(파랑)</span></h2>
+    <div class="rcv-grid">
+      <div class="rcv-card s">
+        <div class="rc-head"><span>▍지멘스 수신기</span><span class="cnt" id="s-cnt">0건</span></div>
+        <div class="rc-sub"><div class="f" id="s-fault">고장 0</div><div class="w" id="s-watch">감시 0</div></div>
+        <div class="rc-list" id="s-list"></div>
+      </div>
+      <div class="rcv-card h">
+        <div class="rc-head"><span>▍하니웰 수신기</span><span class="cnt" id="h-cnt">0건</span></div>
+        <div class="rc-sub"><div class="f" id="h-fault">고장 0</div><div class="w" id="h-watch">감시 0</div></div>
+        <div class="rc-list" id="h-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 장애 유형별 미결 현황 -->
+  <section>
+    <h2><span class="no">3</span>장애 유형별 미결 현황 <span class="hint">막대 = 유형별 미결 건수 (지멘스 / 하니웰)</span></h2>
+    <div class="chart-box"><canvas id="catChart"></canvas></div>
+  </section>
+
+  <!-- 4. 건물 × 장애 유형 히트맵 -->
+  <section>
+    <h2><span class="no">4</span>건물 × 장애 유형 히트맵 <span class="hint">특정 건물·유형 집중 = 설비 취약점 식별</span></h2>
+    <div class="heat-scroll"><table class="heat" id="heatTable"></table></div>
+  </section>
+
+  <!-- 5. 범례 -->
+  <section>
+    <h2><span class="no">5</span>범례</h2>
+    <div class="legend">
+      <div class="lg s">
+        <h3>■ 지멘스 수신기</h3>
+        <b>접지 불량</b> — 배관·간선·단자대 등 전원(−) 접지 불량으로 간헐적 통신 고장<br>
+        <b>통신 루프 에러</b> — 신형 통신카드 루프 기능, 현재 100% 루프 구성 안 됨<br>
+        <b>공사로 인한 장애</b> — 선진화 공사 등 현장 선로 철거로 발생<br>
+        <b>현장 디바이스 교체</b> — 감지기·중계기 고장 교체<br>
+        <b>스프링클러</b> — D/V T/S 배관 누수 감시신호
+      </div>
+      <div class="lg h">
+        <h3>■ 하니웰 수신기</h3>
+        <b>통신 고장</b> — 광케이블 선로·통신카드 점검 필요<br>
+        <b>현장 디바이스 교체</b> — 감지기·중계기 불량 교체<br>
+        <b>공기흡입형 필터 에러</b> — VESDA 흡입센서·배관 내 이물질
+      </div>
+    </div>
+    <div class="color-key">
+      <span><i class="dot f"></i>고장 신호 (노랑)</span>
+      <span><i class="dot w"></i>감시 신호 (파랑)</span>
+    </div>
+  </section>
+
+  <!-- 입력 폼 -->
+  <div class="input-section">
+    <h2 style="font-size:15.5px;font-weight:800;padding-bottom:10px;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+      <span class="no" style="background:var(--lg-red);color:#fff;width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:13px">＋</span>
+      신호 입력 — 지멘스 / 하니웰 (입력 즉시 위 수치 반영)
+    </h2>
+    <div class="form-grid">
+      <!-- 지멘스 입력 -->
+      <div class="form-card s">
+        <div class="fc-title">▍지멘스 수신기</div>
+        <details class="form-detail" open>
+          <summary>새 신호 1건 입력</summary>
+          <div class="fd-row" style="margin-top:10px">
+            <select id="s-type"><option value="고장">고장</option><option value="감시">감시</option></select>
+            <select id="s-cat">
+              <option>통신 루프 에러</option><option>접지 불량</option><option>현장 디바이스 교체</option>
+              <option>공사로 인한 장애</option><option>스프링클러</option><option>기타</option>
+            </select>
+            <select id="s-bld"><option>공장동</option><option>생기원</option><option>러닝센터</option></select>
+          </div>
+          <div class="fd-row">
+            <input class="grow" id="s-loc" placeholder="설치위치 (예: F1동 1층 수신기)">
+            <input class="grow" id="s-name" placeholder="고장명 (예: DLC 접지장애)">
+          </div>
+          <div class="fd-row">
+            <select id="s-due"><option value="7월 중">7월 중 완료</option><option value="8월 중">8월 중 완료</option><option value="">예정 미정</option></select>
+            <button class="btn sm" onclick="addSignal('지멘스')">＋ 지멘스 신호 추가</button>
+          </div>
+        </details>
+      </div>
+      <!-- 하니웰 입력 -->
+      <div class="form-card h">
+        <div class="fc-title">▍하니웰 수신기</div>
+        <details class="form-detail" open>
+          <summary>새 신호 1건 입력</summary>
+          <div class="fd-row" style="margin-top:10px">
+            <select id="h-type"><option value="고장">고장</option><option value="감시">감시</option></select>
+            <select id="h-cat">
+              <option>통신 고장</option><option>현장 디바이스 교체</option>
+              <option>공기흡입형 필터 에러</option><option>기타</option>
+            </select>
+            <select id="h-bld"><option>공장동</option><option>생기원</option><option>러닝센터</option></select>
+          </div>
+          <div class="fd-row">
+            <input class="grow" id="h-loc" placeholder="설치위치 (예: R2동 B1 수신기실)">
+            <input class="grow" id="h-name" placeholder="고장명 (예: Network Fail)">
+          </div>
+          <div class="fd-row">
+            <select id="h-due"><option value="7월 중">7월 중 완료</option><option value="8월 중">8월 중 완료</option><option value="">예정 미정</option></select>
+            <button class="btn sm" onclick="addSignal('하니웰')">＋ 하니웰 신호 추가</button>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="form-actions">
+      <span class="form-note">입력하면 상단 KPI·차트·히트맵이 즉시 갱신됩니다. 변경 내용은 이 브라우저에 저장되며, <b>내보내기</b>로 백업/공유용 파일을 받을 수 있습니다.</span>
+      <button class="btn ghost sm" onclick="exportData()">↧ 데이터 내보내기(JSON)</button>
+      <button class="btn ghost sm" onclick="document.getElementById('imp').click()">↥ 불러오기</button>
+      <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn ghost sm" onclick="resetData()" style="border-color:#bbb;color:#888">↺ 초기화</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    평택 안전방재반 · 화재수신기 장애 개선 Zero<br>
+    ※ 웹 공유 시 각자 브라우저에서 신호를 입력·관리할 수 있으며, 원본 이력은 내보내기 파일로 통합 관리하시길 권장합니다.
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══ 초기 데이터 (지멘스 17 + 하니웰 8) ═══ */
+const SEED = [
+{receiver:"지멘스",cat:"접지 불량",type:"고장",bld:"생기원",loc:"생기식당동 1층 생기원기계실",name:"DLC 접지장애(-)",cause:"수신기 통신 선로 불량",remedy:"지멘스 엔지니어 원인 파악중 · 투자공사",action:"소방공사",status:"진행중",due:"8월 중"},
+{receiver:"지멘스",cat:"접지 불량",type:"고장",bld:"공장동",loc:"F1동 1층 수신기",name:"DLC 접지장애(-)",cause:"수신기 통신 선로 불량",remedy:"지멘스 엔지니어 원인 파악중 · 투자공사",action:"소방공사",status:"진행중",due:"8월 중"},
+{receiver:"지멘스",cat:"접지 불량",type:"고장",bld:"공장동",loc:"R1동 B1 수신기",name:"DLC 접지장애(-)",cause:"수신기 통신 선로 불량",remedy:"지멘스 엔지니어 원인 파악중 · 투자공사",action:"소방공사",status:"진행중",due:"8월 중"},
+{receiver:"지멘스",cat:"통신 루프 에러",type:"고장",bld:"공장동",loc:"Y동 1층 수신기",name:"NIC-C 루프 A불량",cause:"루프 선로 구성 안됨(광모듈 교체필요)",remedy:"공사로 분류(컨버터 확인 중)",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"통신 루프 에러",type:"고장",bld:"공장동",loc:"G2동 1층 수신기",name:"NIC-C 루프 B불량",cause:"루프 선로 구성 안됨(광모듈 교체필요)",remedy:"공사로 분류(컨버터 확인 중)",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"통신 루프 에러",type:"고장",bld:"공장동",loc:"Y동 1층 수신기",name:"NIC-C 루프 A불량",cause:"루프 선로 구성 안됨(광모듈 교체필요)",remedy:"공사로 분류(컨버터 확인 중)",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"통신 루프 에러",type:"고장",bld:"공장동",loc:"M동 1층 수신기",name:"DLC 장애",cause:"M동 감지기 T분기로 인한 장애",remedy:"공사로 분류(11채널 감지기 선로 보수)",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"통신 루프 에러",type:"고장",bld:"공장동",loc:"F1동 1층 수신기",name:"구역2 열림",cause:"원인 파악 중",remedy:"지멘스 엔지니어 원인 파악중",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"통신 루프 에러",type:"고장",bld:"공장동",loc:"F2동 1층 수신기",name:"NIC-C 루프 A불량",cause:"루프 선로 구성 안됨(광모듈 교체필요)",remedy:"공사로 분류(컨버터 확인 중)",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"통신 루프 에러",type:"고장",bld:"공장동",loc:"R1동 B1 수신기",name:"DLC 장애",cause:"원인 파악 중(동일회로)",remedy:"지멘스 엔지니어 원인 파악중",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"통신 루프 에러",type:"고장",bld:"공장동",loc:"R1동 B1 수신기",name:"DLC 장애",cause:"원인 파악 중(동일회로)",remedy:"지멘스 엔지니어 원인 파악중",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"공사로 인한 장애",type:"고장",bld:"공장동",loc:"F2동 2층 출동구역 3번",name:"단독발신기 기기무응답",cause:"F2동 선진화 공사로 인한 선로 철거(7/3)",remedy:"7월 중 프로그램 삭제 예정",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"현장 디바이스 교체",type:"고장",bld:"러닝센터",loc:"채움관 4층 북편 회의실 부근",name:"종단저항 검출안됨",cause:"단선(법적점검 문제점) 조치 중",remedy:"GM방재 개선공사 진행 중",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"현장 디바이스 교체",type:"고장",bld:"공장동",loc:"F2동 1층 천장속",name:"종단저항 검출안됨",cause:"감지기 불량, 동작&복구 반복(고소작업)",remedy:"단가공사 진행",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"현장 디바이스 교체",type:"고장",bld:"공장동",loc:"G1동 3층 천장속",name:"아나로그 기기 무응답",cause:"베이스/감지기 불량 추정",remedy:"단가공사 진행",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"현장 디바이스 교체",type:"고장",bld:"공장동",loc:"G1동 1층 천장속",name:"종단저항 검출안됨",cause:"감지기 불량, 동작&복구 반복(고소작업)",remedy:"단가공사 진행",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"지멘스",cat:"스프링클러",type:"감시",bld:"공장동",loc:"F1동 1층 공조실",name:"동편 D/V T/S-1차",cause:"배관 누수",remedy:"공사신청 예정 · 투자공사",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"하니웰",cat:"통신 고장",type:"고장",bld:"공장동",loc:"R2동 B1 수신기실",name:"Network Fail PORT B",cause:"원인 파악중",remedy:"하니웰 담당자 내방 후 조치 예정",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"하니웰",cat:"통신 고장",type:"고장",bld:"공장동",loc:"R2동 B1 수신기실",name:"Network Fail PORT B",cause:"원인 파악중",remedy:"하니웰 담당자 내방 후 조치 예정",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"하니웰",cat:"현장 디바이스 교체",type:"고장",bld:"생기원",loc:"P4동 1층 상부",name:"PV#5 감지기-A Trouble",cause:"베이스 파손",remedy:"베이스 불량 확인 및 공사 예정 · 단가공사",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"하니웰",cat:"현장 디바이스 교체",type:"고장",bld:"생기원",loc:"P5동 1층 천장",name:"아나로그감지기-연기",cause:"감지기 불량",remedy:"공사신청 · 단가공사",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"하니웰",cat:"현장 디바이스 교체",type:"고장",bld:"생기원",loc:"P4동 1층 상부",name:"PV#5 감지기-A Trouble",cause:"베이스 파손",remedy:"베이스 불량 확인 및 공사 예정 · 단가공사",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"하니웰",cat:"현장 디바이스 교체",type:"고장",bld:"생기원",loc:"P5동 4층 CR룸",name:"TroubleFire Trouble",cause:"감지기 불량",remedy:"감지기 불량 확인 · 단가공사",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"하니웰",cat:"공기흡입형 필터 에러",type:"감시",bld:"생기원",loc:"P5동 1층 전기실",name:"VESDA 장애",cause:"배관 내 이물질",remedy:"배관 및 필터 청소 예정",action:"소방공사",status:"진행중",due:"7월 중"},
+{receiver:"하니웰",cat:"공기흡입형 필터 에러",type:"감시",bld:"공장동",loc:"R2동 B1 전기실",name:"VESDA 장애",cause:"배관 내 이물질",remedy:"배관 및 필터 청소 예정",action:"소방공사",status:"진행중",due:"7월 중"},
+];
+
+const KEY = "fire_signal_data_v1";
+let DATA = load();
+function load(){ try{ const s=localStorage.getItem(KEY); return s?JSON.parse(s):structuredClone(SEED); }catch(e){ return structuredClone(SEED); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DATA)); }catch(e){} }
+
+const $ = id => document.getElementById(id);
+const cnt = (fn) => DATA.filter(fn).length;
+document.getElementById("asof").textContent = new Date().toISOString().slice(0,10).replace(/-/g,".");
+
+let catChart=null;
+function render(){
+  const total=DATA.length;
+  const open=DATA.filter(r=>r.status!=="완료");
+  const fault=DATA.filter(r=>r.type==="고장");
+  const watch=DATA.filter(r=>r.type==="감시");
+  const openFault=open.filter(r=>r.type==="고장");
+  const openWatch=open.filter(r=>r.type==="감시");
+
+  // 헤더 칩
+  $("d-fault").textContent=openFault.length;
+  $("d-watch").textContent=openWatch.length;
+  $("d-open").textContent=open.length;
+
+  // 1. 전체 신호 관리 현황
+  $("k-total").textContent=total;
+  $("k-total-meta").textContent=`지멘스 ${cnt(r=>r.receiver==="지멘스")}건 · 하니웰 ${cnt(r=>r.receiver==="하니웰")}건`;
+  $("k-fault").textContent=fault.length;
+  $("k-fault-meta").textContent=`미결 ${openFault.length}건 · 완료 ${fault.length-openFault.length}건`;
+  $("k-watch").textContent=watch.length;
+  $("k-watch-meta").textContent=`미결 ${openWatch.length}건 · 완료 ${watch.length-openWatch.length}건`;
+  $("k-open").textContent=open.length;
+  const jul=open.filter(r=>r.due==="7월 중").length, aug=open.filter(r=>r.due==="8월 중").length, nd=open.filter(r=>!r.due).length;
+  $("k-open-meta").textContent=`7월 예정 ${jul} · 8월 예정 ${aug}${nd?` · 미정 ${nd}`:""}`;
+
+  // 2. 고장/감시 관리 현황
+  $("fw-fault-total").textContent=fault.length+"건";
+  $("fw-fault-open").textContent=openFault.length;
+  $("fw-fault-done").textContent=fault.length-openFault.length;
+  $("fw-fault-s").textContent=cnt(r=>r.type==="고장"&&r.receiver==="지멘스");
+  $("fw-fault-h").textContent=cnt(r=>r.type==="고장"&&r.receiver==="하니웰");
+  const fJul=openFault.filter(r=>r.due==="7월 중").length, fAug=openFault.filter(r=>r.due==="8월 중").length;
+  $("fw-fault-foot").innerHTML=`완료 예정: 7월 ${fJul}건 · 8월 ${fAug}건 — 전량 소방공사 진행`;
+
+  $("fw-watch-total").textContent=watch.length+"건";
+  $("fw-watch-open").textContent=openWatch.length;
+  $("fw-watch-done").textContent=watch.length-openWatch.length;
+  $("fw-watch-s").textContent=cnt(r=>r.type==="감시"&&r.receiver==="지멘스");
+  $("fw-watch-h").textContent=cnt(r=>r.type==="감시"&&r.receiver==="하니웰");
+  const wJul=openWatch.filter(r=>r.due==="7월 중").length, wAug=openWatch.filter(r=>r.due==="8월 중").length;
+  $("fw-watch-foot").innerHTML=`완료 예정: 7월 ${wJul}건 · 8월 ${wAug}건 — 배관/필터 청소 등`;
+
+  // 수신기별 세부
+  ["지멘스","하니웰"].forEach(rc=>{
+    const p = rc==="지멘스"?"s":"h";
+    const list = DATA.filter(r=>r.receiver===rc);
+    $(p+"-cnt").textContent=list.length+"건";
+    $(p+"-fault").textContent="고장 "+list.filter(r=>r.type==="고장").length;
+    $(p+"-watch").textContent="감시 "+list.filter(r=>r.type==="감시").length;
+    $(p+"-list").innerHTML = list.map((r,i)=>{
+      const tf=r.type==="고장"?"f":"w";
+      const dueCls=r.due==="8월 중"?"aug":"";
+      const dueTxt=r.due?r.due:"미정";
+      return `<div class="rc-item">
+        <span class="tag ${tf}">${r.type}</span>
+        <div class="txt"><div class="nm">${r.name}</div>
+          <div class="meta">${r.cat} · ${r.bld} ${r.loc}<br>${r.remedy}</div></div>
+        <span class="due ${dueCls}">${dueTxt}</span>
+      </div>`;
+    }).join("") || `<div class="rc-item"><div class="txt" style="color:var(--sub)">입력된 신호 없음</div></div>`;
+  });
+
+  // 3. 유형별 차트
+  const cats=[...new Set(open.map(r=>r.cat))].sort((a,b)=>open.filter(r=>r.cat===b).length-open.filter(r=>r.cat===a).length);
+  const ds=[
+    {label:"지멘스",data:cats.map(c=>open.filter(r=>r.cat===c&&r.receiver==="지멘스").length),backgroundColor:"#A50034",stack:"s",borderRadius:3},
+    {label:"하니웰",data:cats.map(c=>open.filter(r=>r.cat===c&&r.receiver==="하니웰").length),backgroundColor:"#6B6B6B",stack:"s",borderRadius:3}
+  ];
+  if(catChart) catChart.destroy();
+  catChart=new Chart($("catChart"),{type:"bar",data:{labels:cats,datasets:ds},
+    options:{indexAxis:"y",maintainAspectRatio:false,
+      plugins:{legend:{labels:{font:{family:"Pretendard",size:12}}}},
+      scales:{x:{stacked:true,beginAtZero:true,ticks:{stepSize:1,font:{family:"Pretendard"}},title:{display:true,text:"미결 건수"}},
+              y:{stacked:true,grid:{display:false},ticks:{font:{family:"Pretendard",size:12.5}}}}}});
+
+  // 4. 건물 × 유형 히트맵
+  const blds=[...new Set(open.map(r=>r.bld))];
+  const allCats=[...new Set(open.map(r=>r.cat))];
+  const maxC=Math.max(1,...blds.flatMap(b=>allCats.map(c=>open.filter(r=>r.bld===b&&r.cat===c).length)));
+  let h=`<tr><th style="text-align:left;padding-left:10px">건물</th>${allCats.map(c=>`<th>${c}</th>`).join("")}<th>합계</th></tr>`;
+  blds.forEach(b=>{
+    let rt=0;
+    const cells=allCats.map(c=>{
+      const n=open.filter(r=>r.bld===b&&r.cat===c).length; rt+=n;
+      const a=n===0?0:0.15+0.75*(n/maxC);
+      return `<td style="background:rgba(165,0,52,${a.toFixed(2)});color:${a>0.55?"#fff":"var(--ink)"}">${n||"·"}</td>`;
+    }).join("");
+    h+=`<tr><td class="rowh">${b}</td>${cells}<td class="tot">${rt}</td></tr>`;
+  });
+  h+=`<tr><td class="rowh">합계</td>${allCats.map(c=>`<td class="tot">${open.filter(r=>r.cat===c).length}</td>`).join("")}<td class="tot">${open.length}</td></tr>`;
+  $("heatTable").innerHTML=h;
+}
+
+function addSignal(rc){
+  const p=rc==="지멘스"?"s":"h";
+  const loc=$(p+"-loc").value.trim(), name=$(p+"-name").value.trim();
+  if(!loc||!name){ toast("설치위치와 고장명을 입력하세요"); return; }
+  DATA.push({receiver:rc,cat:$(p+"-cat").value,type:$(p+"-type").value,bld:$(p+"-bld").value,
+    loc,name,cause:"현장확인 필요",remedy:"신규 접수 · 현장확인 예정",action:"미분류",status:"진행중",due:$(p+"-due").value});
+  save(); render();
+  $(p+"-loc").value=""; $(p+"-name").value="";
+  toast(`${rc} 신호 1건 추가됨 (미결 ${DATA.filter(r=>r.status!=="완료").length}건)`);
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(DATA,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="화재수신기_신호이력_"+new Date().toISOString().slice(0,10)+".json"; a.click();
+  toast("데이터를 내보냈습니다");
+}
+function importData(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ DATA=JSON.parse(r.result); save(); render(); toast("데이터를 불러왔습니다"); }catch(err){ toast("파일 형식 오류"); } };
+  r.readAsText(f);
+}
+function resetData(){
+  if(confirm("초기 데이터(지멘스 17 + 하니웰 8)로 되돌립니다. 계속할까요?")){
+    DATA=structuredClone(SEED); save(); render(); toast("초기화되었습니다");
+  }
+}
+let tt;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2200); }
+
+render();
+</script>
+</body>
+</html>
