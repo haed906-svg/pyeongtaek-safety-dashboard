@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-55 백린 누출 사고 — 사업장 확산 평가 및 응급대응 지침</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --lg-red:#A50034;
+  --lg-red-dk:#7A0027;
+  --charcoal:#3F3F3F;
+  --ink:#1C1C1C;
+  --mute:#6E6E73;
+  --line:#E3E3E6;
+  --bg:#F7F7F8;
+  --card:#FFFFFF;
+  --safe:#1B7F4B;
+  --warn:#C25B00;
+  --danger:#A50034;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  line-height:1.65;font-size:15px;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px 72px;}
+
+/* ---------- header ---------- */
+header{background:var(--charcoal);color:#fff;padding:30px 0 26px;border-bottom:5px solid var(--lg-red);}
+header .wrap{padding-bottom:0;}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;font-weight:700;color:#FF8DAE;text-transform:uppercase;margin:0 0 10px;}
+header h1{margin:0 0 12px;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.3;}
+.meta{font-size:12.5px;color:#C9C9CE;margin:0;}
+.meta b{color:#fff;font-weight:600;}
+
+/* ---------- verdict ---------- */
+.verdict{
+  background:var(--card);border-left:6px solid var(--safe);border-radius:4px;
+  padding:20px 20px 18px;margin:24px 0 0;box-shadow:0 1px 3px rgba(0,0,0,.07);
+}
+.verdict .tag{
+  display:inline-block;background:var(--safe);color:#fff;font-size:12px;font-weight:700;
+  padding:4px 11px;border-radius:3px;letter-spacing:.02em;
+}
+.verdict h2{margin:12px 0 8px;font-size:19px;font-weight:800;letter-spacing:-.01em;}
+.verdict p{margin:0;font-size:14.5px;color:var(--charcoal);}
+.verdict .sub{margin-top:10px;font-size:13px;color:var(--mute);}
+
+/* ---------- sections ---------- */
+section{margin-top:38px;}
+h2.sec{
+  font-size:17px;font-weight:800;margin:0 0 14px;padding-bottom:9px;
+  border-bottom:2px solid var(--charcoal);letter-spacing:-.01em;display:flex;align-items:baseline;gap:9px;
+}
+h2.sec .num{color:var(--lg-red);font-size:13px;font-weight:800;letter-spacing:.04em;}
+h3{font-size:14.5px;font-weight:700;margin:22px 0 9px;color:var(--charcoal);}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:18px;margin-bottom:14px;}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:5px;}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:420px;}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+th{background:#F0F0F2;font-weight:700;color:var(--charcoal);font-size:12.5px;white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap;}
+.hl{background:#FDF3F6;}
+
+/* ---------- diagram ---------- */
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:14px 10px 6px;}
+.diagram svg{width:100%;height:auto;display:block;}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 8px 6px;font-size:12.5px;color:var(--charcoal);}
+.legend span{display:flex;align-items:center;gap:7px;}
+.sw{width:14px;height:14px;border-radius:3px;flex:none;}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;margin:0;padding:0;}
+.tl li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);}
+.tl li:last-child{border-bottom:none;}
+.tl time{flex:none;width:64px;font-weight:700;font-size:13px;color:var(--lg-red);font-variant-numeric:tabular-nums;}
+.tl p{margin:0;font-size:14px;}
+
+/* ---------- first aid ---------- */
+.aid{border:1px solid var(--line);border-left:5px solid var(--lg-red);border-radius:5px;background:var(--card);padding:16px 18px;margin-bottom:12px;}
+.aid h4{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--lg-red);}
+.aid .route{font-size:12px;color:var(--mute);margin:0 0 10px;}
+.aid ol{margin:0;padding-left:19px;}
+.aid ol li{margin-bottom:7px;font-size:14px;}
+.aid ol li:last-child{margin-bottom:0;}
+
+.never{background:#2B0011;color:#fff;border-radius:5px;padding:18px 20px;}
+.never h3{color:#FF9BBA;margin:0 0 12px;font-size:15px;}
+.never ul{margin:0;padding-left:19px;}
+.never li{margin-bottom:9px;font-size:14px;color:#F0E4E9;}
+.never li:last-child{margin-bottom:0;}
+.never b{color:#fff;}
+
+/* ---------- steps ---------- */
+.step{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:15px 16px;margin-bottom:10px;}
+.step .badge{flex:none;width:30px;height:30px;border-radius:50%;background:var(--charcoal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;}
+.step h4{margin:2px 0 5px;font-size:14.5px;font-weight:700;}
+.step p{margin:0;font-size:13.5px;color:var(--charcoal);}
+
+.note{font-size:12.5px;color:var(--mute);margin-top:10px;line-height:1.6;}
+.src{font-size:12px;color:var(--mute);}
+.src a{color:var(--lg-red);text-decoration:none;}
+.src a:hover{text-decoration:underline;}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);}
+
+.kv{display:grid;grid-template-columns:104px 1fr;gap:8px 14px;font-size:13.5px;}
+.kv dt{color:var(--mute);font-weight:600;}
+.kv dd{margin:0;}
+
+@media (max-width:560px){
+  header h1{font-size:20px;}
+  .verdict h2{font-size:17px;}
+  .kv{grid-template-columns:88px 1fr;}
+  .tl time{width:56px;}
+}
+@media (prefers-reduced-motion:no-preference){
+  .verdict,.card,.aid,.step{animation:rise .45s ease both;}
+  @keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">안전방재반 · 상황판단 보고</p>
+    <h1>주한미군 오산공군기지(K-55) 백린 누출<br>사업장 확산 가능성 평가 및 응급대응 지침</h1>
+    <p class="meta">
+      대상 사업장 <b>LG전자 평택 디지털파크 (평택시 진위면 엘지로 222)</b><br>
+      사고 발생 <b>2026. 7. 28.(월) 17:07</b> · 작성 <b>2026. 7. 29.(수)</b>
+    </p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- VERDICT -->
+  <div class="verdict">
+    <span class="tag">평가 결과 — 영향 없음</span>
+    <h2>사업장으로의 확산 가능성은 사실상 없습니다.</h2>
+    <p>미군 제51전투비행단 최종 발표에 따르면 이번 사고는 <b>정기 탄약 점검 중 탄약 상자 내부에서만 백린 결정화 잔류물이 확인</b>된 국지적 사안으로, 대기 중 방출이나 연소가 발생하지 않았습니다. 즉 <b>확산 경로 자체가 성립하지 않습니다.</b></p>
+    <p style="margin-top:10px;">기상 조건으로 교차 검증해도 결론은 같습니다. 사고 지점은 사업장 <b>남서쪽 약 6 km</b>이고, 7월 29일 종일 풍향은 <b>서풍~북서풍</b>이라 오염물 이동 방향은 <b>동쪽~남동쪽</b>입니다. 사업장은 정반대편인 <b>북동쪽</b>이라 풍하측(downwind)에 들어가지 않습니다.</p>
+    <p class="sub">단, 백린은 취급 특성상 재발화 위험이 있는 물질이므로 아래 <b>4항 응급처치</b>와 <b>6항 사업장 행동절차</b>는 교육자료로 유지·배포할 것을 권고합니다.</p>
+  </div>
+
+  <!-- 1. 사고 개요 -->
+  <section>
+    <h2 class="sec"><span class="num">01</span>사고 개요</h2>
+
+    <div class="card">
+      <dl class="kv">
+        <dt>발생 장소</dt><dd>평택시 서탄면 주한미군 오산공군기지(K-55) 탄약고 — 부대 외곽에서 300 m 이상 내측</dd>
+        <dt>누출 물질</dt><dd>백린(白燐, White Phosphorus / 황린 P₄)</dd>
+        <dt>발견 경위</dt><dd><b>정기 탄약 점검</b> 중 이상 확인 → 미군 측이 직접 112·119 신고</dd>
+        <dt>사고 형태</dt><dd>제51전투비행단 발표 기준 <b>탄약 상자 내부에서만 백린 결정화 잔류물 확인</b> · 폭발·화재 아님 · 대기 중 방출 없음<br><span style="color:var(--mute);font-size:12.5px;">※ 초기 보도의 “탄두 2발에서 흘러내림”은 신고 접수 단계의 정보이며, 최종 발표와 차이가 있습니다.</span></dd>
+        <dt>인명피해</dt><dd>없음 (기지 안팎 모두)</dd>
+        <dt>현 상태</dt><dd>EOD 투입·통제 완료, 안전선 해제, 대피명령 해제<br>평택시가 <b>사고 원인·정확한 누출량·안전선 설정 경위 추가 조사 중</b></dd>
+      </dl>
+    </div>
+
+    <h3>대응 경과</h3>
+    <ul class="tl">
+      <li><time>16:54</time><p>정기 탄약 점검 중 화학물질 이상 인지 (미군 측)</p></li>
+      <li><time>17:07</time><p>미군 측이 직접 112·119 신고 — “탄두에서 화학물질 누출 의심”</p></li>
+      <li><time>17:08</time><p>제51전투비행단 <b>지상 사고발생 공지문(Ground Mishap Notice)</b> 발령 · 1,000피트(약 305 m) 안전선 설정</p></li>
+      <li><time>17:37</time><p>평택시 긴급재난문자 발송 — 인근 주민 대피명령</p></li>
+      <li><time>—</time><p>미군 EOD + 경기소방 합동 대응 (장비 14대, 인력 38명) · 경찰이 부대 외곽 반경 500 m 밖 통행 통제 → <b>305 m + 500 m 2중 완충선</b> 유지</p></li>
+      <li><time>18:13</time><p>평택시 <b>대피명령 해제</b> — “부대 내 조치 완료, 일상생활 복귀”</p></li>
+      <li><time>18:36</time><p>소방 수습작업 공식 종료</p></li>
+      <li><time>야간</time><p>제51전투비행단 추가 보도자료 — <b>“탄약 상자 내부에서만 결정화 잔류물 확인, 완전 통제, 통제선 해제, 부상자 없음”</b> · ‘기지 전면 대피령’ 보도는 사실이 아니라고 부인</p></li>
+    </ul>
+
+    <p class="note">미군 측은 누출된 백린이 <b>사전에 약 80% 희석된 상태</b>였고 사고 지점이 부대 외곽으로부터 <b>300 m 이상 이격</b>되어 있어 일반 시민에 대한 위험은 크지 않다고 설명했으며, 소방당국도 같은 판단을 공유했습니다. 라이언 레이 제51전투비행단장은 “고도로 훈련된 인력이 <b>국지적 상황</b>을 안전하게 해결했으며, 기지 안팎 장병·가족·지역 주민에게 위험은 없다”는 입장문을 냈습니다. 한편 일부 언론·SNS를 통해 확산된 <b>‘기지 전면 대피령’은 미군이 공식 부인</b>했습니다.</p>
+  </section>
+
+  <!-- 2. 확산 평가 -->
+  <section>
+    <h2 class="sec"><span class="num">02</span>기상 기반 확산 평가</h2>
+
+    <h3>위치 관계</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>구분</th><th>좌표</th><th>사업장 기준 관계</th></tr></thead>
+        <tbody>
+          <tr><td>LG 평택 디지털파크</td><td class="num">37.1236 N, 127.0892 E</td><td>—</td></tr>
+          <tr class="hl"><td>K-55 (오산공군기지)</td><td class="num">37.080 N, 127.050 E<br>~37.091 N, 127.030 E</td><td>남서쪽 <b>5.9 ~ 6.4 km</b><br>사업장은 기지 기준 <b>방위각 36°~55°(북동)</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">즉, 사업장이 오염 영향권에 들어가려면 바람이 <b>남서쪽(방위 216°~235°)에서 불어와야</b> 합니다. 이것이 본 평가의 판정 기준선입니다.</p>
+
+    <h3>7월 29일 시간대별 풍향·풍속 (평택)</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>시간대</th><th>풍향(불어오는 쪽)</th><th>풍속</th><th>오염물 이동 방향</th><th>사업장 영향</th></tr></thead>
+        <tbody>
+          <tr><td>00–08시</td><td>서(W)</td><td class="num">3–4 m/s</td><td>동쪽</td><td>해당 없음</td></tr>
+          <tr><td>09–13시</td><td>서(W)</td><td class="num">4–5 m/s</td><td>동쪽</td><td>해당 없음</td></tr>
+          <tr class="hl"><td>14–18시</td><td>북서(NW)</td><td class="num">4–5 m/s</td><td>남동쪽</td><td>해당 없음 (정반대)</td></tr>
+          <tr><td>19–23시</td><td>서(W)</td><td class="num">3–4 m/s</td><td>동쪽</td><td>해당 없음</td></tr>
+          <tr><td>7/30 종일</td><td>서~북서(W–NW)</td><td class="num">2–6 m/s</td><td>동~남동쪽</td><td>해당 없음</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">출처: 노르웨이 기상청(MET Norway) 평택 시간별 예보 / 기상청 육상예보(7월 29일 대체로 맑음). 사업장 최근접 AWS는 <b>남촌(#446)</b>이므로, 실측 검증이 필요하면 해당 지점 풍향 자료를 병행 확인하십시오.</p>
+
+    <h3>확산 방향 개념도</h3>
+    <div class="diagram">
+      <svg viewBox="0 0 480 410" role="img" aria-label="K-55 기지와 사업장의 위치 관계 및 바람에 따른 오염물 이동 방향 개념도">
+        <defs>
+          <linearGradient id="pw" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#A50034" stop-opacity=".32"/>
+            <stop offset="100%" stop-color="#A50034" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="pnw" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#C25B00" stop-opacity=".28"/>
+            <stop offset="100%" stop-color="#C25B00" stop-opacity="0"/>
+          </linearGradient>
+          <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 z" fill="#3F3F3F"/>
+          </marker>
+        </defs>
+
+        <rect width="480" height="410" fill="#FFFFFF"/>
+
+        <!-- north arrow -->
+        <g transform="translate(444,34)">
+          <line x1="0" y1="26" x2="0" y2="2" stroke="#3F3F3F" stroke-width="1.6" marker-end="url(#ah)"/>
+          <text x="0" y="42" font-size="12" font-weight="700" fill="#3F3F3F" text-anchor="middle">N</text>
+        </g>
+
+        <!-- distance rings -->
+        <circle cx="110" cy="270" r="30"  fill="none" stroke="#E3E3E6" stroke-width="1" stroke-dasharray="4 4"/>
+        <circle cx="110" cy="270" r="90"  fill="none" stroke="#E3E3E6" stroke-width="1" stroke-dasharray="4 4"/>
+        <circle cx="110" cy="270" r="150" fill="none" stroke="#E3E3E6" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="146" y="266" font-size="10" fill="#9A9AA0">1km</text>
+        <text x="206" y="266" font-size="10" fill="#9A9AA0">3km</text>
+        <text x="266" y="266" font-size="10" fill="#9A9AA0">5km</text>
+
+        <!-- plume: W wind -> toward East -->
+        <path d="M110,270 L400,192 L400,348 Z" fill="url(#pw)"/>
+        <text x="330" y="286" font-size="12" font-weight="700" fill="#A50034">서풍 → 동쪽 이동</text>
+
+        <!-- plume: NW wind -> toward SE -->
+        <path d="M110,270 L236,343 L183,396 Z" fill="url(#pnw)"/>
+        <text x="196" y="382" font-size="11.5" font-weight="700" fill="#C25B00">북서풍 → 남동쪽</text>
+
+        <!-- line base -> company -->
+        <line x1="110" y1="270" x2="242" y2="139" stroke="#1B7F4B" stroke-width="1.8" stroke-dasharray="6 5"/>
+        <text x="150" y="196" font-size="11.5" font-weight="700" fill="#1B7F4B" transform="rotate(-45 150 196)">약 6 km · 북동 방향</text>
+
+        <!-- base marker -->
+        <circle cx="110" cy="270" r="9" fill="#A50034"/>
+        <circle cx="110" cy="270" r="17" fill="none" stroke="#A50034" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="110" y="308" font-size="12.5" font-weight="800" fill="#3F3F3F" text-anchor="middle">K-55 탄약고</text>
+        <text x="110" y="323" font-size="10.5" fill="#6E6E73" text-anchor="middle">안전구역 305 m</text>
+
+        <!-- company marker -->
+        <rect x="234" y="131" width="17" height="17" rx="3" fill="#1B7F4B"/>
+        <text x="243" y="122" font-size="12.5" font-weight="800" fill="#3F3F3F" text-anchor="middle">LG 평택 디지털파크</text>
+        <text x="243" y="167" font-size="11" fill="#1B7F4B" text-anchor="middle">풍하측 아님</text>
+      </svg>
+      <div class="legend">
+        <span><i class="sw" style="background:#A50034"></i>누출 지점 (K-55)</span>
+        <span><i class="sw" style="background:#1B7F4B"></i>사업장</span>
+        <span><i class="sw" style="background:#E9C3D0"></i>서풍 시 확산 방향</span>
+        <span><i class="sw" style="background:#F3D9C0"></i>북서풍 시 확산 방향</span>
+      </div>
+    </div>
+
+    <h3>판정 근거</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>검토 항목</th><th>결과</th></tr></thead>
+        <tbody>
+          <tr><td>풍향 조건</td><td>사업장 영향 조건은 <b>남서풍</b>. 현재 및 향후 48시간은 서풍~북서풍 → <b>불일치</b></td></tr>
+          <tr><td>이격 거리</td><td>약 6 km. 6 km 지점에서 가우시안 플룸의 유효 폭(±2σ<sub>y</sub>)은 방위각 기준 약 <b>4°~11°</b>에 불과. 현재 풍향과 사업장 방위의 편차는 <b>35°~99°</b> → <b>플룸 밖</b></td></tr>
+          <tr class="hl"><td>확산 경로 성립 여부</td><td>제51전투비행단 확인 결과 <b>잔류물이 탄약 상자 내부에 국한</b>. 폭발·연소·대기 방출 없음 → <b>플룸 자체가 형성되지 않음</b> (이 항목만으로 확산 평가 종결)</td></tr>
+          <tr><td>물질 거동</td><td>백린은 기체 누출이 아닌 <b>고체·결정화 잔류물</b>. 연소 시 생성되는 오산화인(P₂O₅) 흄도 습기와 반응해 빠르게 침적 → 장거리 이동성 낮음</td></tr>
+          <tr><td>누출 규모·이격</td><td>약 80% 희석 상태, 부대 외곽에서 300 m 이상 이격, 305 m 안전선 + 500 m 통행통제 2중 완충</td></tr>
+          <tr><td>사고 상태</td><td>발생 당일 <b>수습·통제 완료</b> · 안전선 및 대피명령 해제 · 추가 누출원 없음</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><b>한계 및 후속 확인 사항:</b> ① 사고 발생 시점(7/28 17:00대)의 실측 풍향 자료는 본 평가에 반영되지 않았습니다. 다만 대기 방출 자체가 없었던 것으로 확인되어 결론에 영향은 없습니다. ② 평택시가 <b>사고 원인·정확한 누출량·안전선 설정 경위</b>를 추가 조사 중이므로, 조사 결과 발표 시 본 평가의 전제(누출 규모·형태)를 재확인할 필요가 있습니다.</p>
+  </section>
+
+  <!-- 3. 물질 정보 -->
+  <section>
+    <h2 class="sec"><span class="num">03</span>백린(황린) 물질 특성</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>명칭</td><td>백린 = 황린 = White Phosphorus (P₄). 군에서는 ‘백린’, 위험물 법령에서는 ‘황린’으로 표기</td></tr>
+          <tr class="hl"><td>법적 분류</td><td>위험물안전관리법 시행령 [별표1] <b>제3류 자연발화성물질 및 금수성물질</b> · 지정수량 <b>20 kg</b></td></tr>
+          <tr><td>발화점</td><td>약 <b>34 ℃</b> — 여름철 실외 기온에서 자연발화. 반드시 <b>물속(약알칼리성 pH 9)에 저장</b></td></tr>
+          <tr><td>연소 특성</td><td>백색 연기를 내며 격렬히 연소. 산소가 차단될 때까지 계속 탐. 건조되면 <b>재발화</b></td></tr>
+          <tr><td>연소생성물</td><td>오산화인(P₂O₅) → 공기 중 수분과 반응 → <b>인산(H₃PO₄) 흄</b>. 눈·기도 강한 자극</td></tr>
+          <tr><td>인체 위해</td><td>피부 접촉 시 연소가 끝날 때까지 조직을 파고드는 <b>심부 화상</b>. 다량 흡입 시 사망 가능. 체내 흡수 시 <b>저칼슘혈증·고인산혈증·부정맥·간신장 손상</b></td></tr>
+          <tr><td>적응 소화</td><td><b>물 또는 마른모래</b>로 피복·냉각. CO₂·분말 소화기는 소화 후 재발화하므로 부적합</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. 응급처치 -->
+  <section>
+    <h2 class="sec"><span class="num">04</span>노출 시 응급처치</h2>
+    <p style="margin:0 0 16px;font-size:14px;color:var(--charcoal);">
+      모든 경로에 공통되는 원칙은 <b>“젖은 상태를 유지해 공기를 차단한다”</b>입니다. 백린은 마르는 즉시 다시 타기 시작하므로, 병원 이송 중에도 환부가 건조되지 않도록 관리해야 합니다.
+    </p>
+
+    <div class="aid">
+      <h4>피부 접촉</h4>
+      <p class="route">가장 흔하고 가장 위험한 경로</p>
+      <ol>
+        <li>오염 구역에서 즉시 이탈하고 <b>119에 “백린 노출”임을 명확히 고지</b></li>
+        <li>오염된 의복·장신구를 제거합니다. 머리 위로 벗기지 말고 <b>가위로 절단</b>해 제거 (얼굴·기도 2차 오염 방지)</li>
+        <li>다량의 <b>흐르는 물 또는 생리식염수</b>로 세척하고, 가능하면 환부를 물에 담급니다</li>
+        <li>눈에 보이는 백린 입자는 <b>맨손 금지</b>. 물속에서 <b>핀셋(겸자)</b>으로 제거해 물이 담긴 밀폐 용기에 넣습니다</li>
+        <li>제거 후 <b>생리식염수에 적신 거즈</b>로 덮고, 이송 내내 젖은 상태를 유지합니다</li>
+        <li>어두운 곳에서 백린 입자가 <b>연한 녹색 인광</b>을 내는 성질을 이용하면 잔류 입자 확인에 도움이 됩니다</li>
+      </ol>
+    </div>
+
+    <div class="aid">
+      <h4>눈 접촉</h4>
+      <p class="route">시력 손상 위험 — 시간이 곧 예후</p>
+      <ol>
+        <li>즉시 다량의 물·생리식염수로 <b>최소 15~20분</b> 연속 세척. 눈꺼풀을 벌려 안쪽까지 흐르게 합니다</li>
+        <li>콘택트렌즈는 세척 도중 제거 가능하면 제거하되, 무리하게 시도하지 않습니다</li>
+        <li>비비지 말고 <b>젖은 거즈로 덮은 상태</b>로 안과 진료가 가능한 병원으로 이송합니다</li>
+      </ol>
+    </div>
+
+    <div class="aid">
+      <h4>흡입 (연기·흄)</h4>
+      <p class="route">지연성 폐부종에 주의</p>
+      <ol>
+        <li>신선한 공기가 있는 <b>풍상측(바람이 불어오는 쪽)</b>으로 이동시킵니다</li>
+        <li>호흡곤란 시 산소 투여, 호흡 정지 시 심폐소생술 — 단 <b>구조자 입-입 인공호흡은 금지</b>(2차 노출), BVM 사용</li>
+        <li>초기 증상이 없어도 <b>수 시간 뒤 폐부종이 발현</b>할 수 있으므로 무증상자도 최소 6~12시간 의료 관찰을 권고합니다</li>
+      </ol>
+    </div>
+
+    <div class="aid">
+      <h4>경구 섭취</h4>
+      <p class="route">치명률이 높은 경로 — 전량 병원 이송</p>
+      <ol>
+        <li><b>절대 구토를 유발하지 않습니다</b> (식도·기도 재손상 및 발화 위험)</li>
+        <li>의식이 없거나 경련 중인 사람에게 아무것도 먹이지 않습니다</li>
+        <li>즉시 119 신고 후 이송. 병원에 <b>노출 물질명(백린/황린 P₄)과 추정 시각</b>을 전달합니다</li>
+      </ol>
+    </div>
+
+    <h3>의료진 인계 시 전달할 사항</h3>
+    <div class="card">
+      <ul style="margin:0;padding-left:19px;font-size:14px;">
+        <li>노출 물질: 백린(황린, P₄) — 반드시 명시</li>
+        <li>노출 경로·시각·추정 접촉 면적</li>
+        <li>모니터링 필요 항목: <b>혈청 칼슘·인 수치, 심전도(QT 연장·부정맥), 간·신 기능</b></li>
+        <li>화상 부위 건조 방지 유지 여부</li>
+      </ul>
+    </div>
+
+    <h3>구조·대응 인원 보호</h3>
+    <div class="card">
+      <ul style="margin:0;padding-left:19px;font-size:14px;">
+        <li>화학보호복 + <b>공기호흡기(SCBA)</b> 착용. 맨손 접촉 절대 금지</li>
+        <li>접근은 반드시 <b>풍상측</b>에서, 저지대·밀폐공간 진입 지양</li>
+        <li>수거한 백린·오염 거즈는 <b>물이 담긴 밀폐 용기</b>에 보관 후 지정폐기물로 처리</li>
+      </ul>
+    </div>
+
+    <div class="never">
+      <h3>절대 하지 말아야 할 것</h3>
+      <ul>
+        <li><b>연고·바셀린·기름·오일류 도포 금지.</b> 백린은 지용성이라 체내 흡수를 오히려 촉진합니다</li>
+        <li><b>마른 거즈·붕대로 덮은 채 방치 금지.</b> 건조 = 재발화입니다</li>
+        <li><b>맨손이나 마른 도구로 입자 제거 금지.</b> 반드시 물속에서 핀셋 사용</li>
+        <li><b>황산구리(CuSO₄) 용액 사용 금지.</b> 과거 입자 식별용으로 쓰였으나 구리 중독·용혈 위험으로 현재는 권장되지 않습니다</li>
+        <li><b>CO₂·분말 소화기 단독 사용 금지.</b> 일시 소화 후 재발화합니다</li>
+        <li><b>구토 유발 금지</b> (경구 노출 시)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. 정보 검증 -->
+  <section>
+    <h2 class="sec"><span class="num">05</span>이번 사고의 정보 관리 교훈</h2>
+
+    <p style="margin:0 0 14px;font-size:14px;color:var(--charcoal);">
+      이번 사고에서 실제 피해보다 크게 움직인 것은 <b>정보</b>였습니다. 재난문자 한 통이 SNS를 거치며 ‘기지 전면 대피령’으로 확대 해석됐고, 미군이 이를 공식 부인하기까지 시차가 발생했습니다. 사업장 상황판단에서 반드시 짚어야 할 지점입니다.
+    </p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>단계</th><th>유통된 정보</th><th>사실관계</th></tr></thead>
+        <tbody>
+          <tr><td>신고 접수</td><td>“탄두 2발에서 백린이 흘러내림, 누출량 미확인”</td><td>신고 단계의 <b>초기 추정</b></td></tr>
+          <tr><td>재난문자</td><td>“피부에 노출되지 않도록 안전한 곳으로 대피”</td><td>사실 — 단 <b>대상은 인접 주민</b>, 범위는 부대 인근</td></tr>
+          <tr class="hl"><td>SNS·일부 보도</td><td>“오산기지 전면 대피령”</td><td><b>사실 아님</b> — 미군 공식 부인. 실제는 305 m 안전선</td></tr>
+          <tr><td>최종 발표</td><td>“탄약 상자 내부 결정화 잔류물, 완전 통제”</td><td>확정 사실</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>사업장에 적용할 원칙</h3>
+    <div class="card">
+      <ul style="margin:0;padding-left:19px;font-size:14px;">
+        <li><b>1차 정보원만 판단 근거로 삼습니다.</b> 지자체 재난문자, 소방·경찰 공식 발표, 사업장 주체(여기서는 미군 부대) 공지문. SNS·2차 기사는 참고 자료입니다.</li>
+        <li><b>재난문자의 대상 범위를 먼저 확인합니다.</b> “인근 주민”이 우리 사업장을 포함하는지 여부가 조치 수준을 결정합니다. 이번 건은 305 m 안전선 대비 사업장이 6 km 밖이었습니다.</li>
+        <li><b>초기 정보와 확정 정보를 구분해 기록합니다.</b> 초기 추정을 사실로 확정해 사내에 전파하면 뒤집혔을 때 대응체계 신뢰도가 손상됩니다.</li>
+        <li><b>사내 전파는 단일 창구로 일원화합니다.</b> 안전방재반이 판정 결과와 근거를 함께 전달해야 개별 부서의 추측 전파를 막을 수 있습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. 사업장 행동절차 -->
+  <section>
+    <h2 class="sec"><span class="num">06</span>사업장 행동절차 (유사 상황 재발 시)</h2>
+
+    <div class="step">
+      <span class="badge">1</span>
+      <div>
+        <h4>상황 접수 및 1차 정보 확정</h4>
+        <p>재난문자 수신 즉시 <b>발신 주체·대상 범위·안전선 반경</b>을 확인합니다. SNS·2차 보도는 판단 근거로 쓰지 않습니다. 확정되지 않은 초기 정보는 ‘추정’으로 명시해 기록합니다.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="badge">2</span>
+      <div>
+        <h4>위치·풍향 기반 영향권 판정</h4>
+        <p>① 사고 지점, ② 사업장 기준 방위, ③ 현재 풍향을 대조합니다. <b>사고 지점이 풍상측(바람이 불어오는 쪽)에 있을 때만</b> 영향권입니다. 남촌 AWS(#446) 실시간 풍향을 기준 지점으로 사용하고, 판정 결과와 근거를 함께 사내에 전파합니다.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="badge">3</span>
+      <div>
+        <h4>영향권 판정 시 — 옥내 대피(Shelter-in-place) 우선</h4>
+        <p>화학물질 확산 상황에서는 옥외 이동이 더 위험합니다. 외부 출입문·창문 폐쇄, <b>외기 도입 공조 정지 또는 실내순환 전환</b>, 옥외작업 중단, 인원 상층부 집결. 옥외 집결지 소집은 하지 않습니다.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="badge">4</span>
+      <div>
+        <h4>노출 의심자 분리 및 초기 처치</h4>
+        <p>의심자는 별도 구역으로 분리해 위 4항 절차를 시행하고, 오염 의복은 밀폐 회수합니다. 자체 이송보다 <b>119 이송을 원칙</b>으로 하며 물질명을 반드시 고지합니다.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="badge">5</span>
+      <div>
+        <h4>해제 및 기록</h4>
+        <p>지자체 해제 재난문자 수신 후 환기 재개 → 실내 공기질 확인 → 정상 복귀. 상황 접수부터 해제까지 <b>시각·판단근거·조치내역</b>을 기록해 사후 검토 자료로 남깁니다.</p>
+      </div>
+    </div>
+
+    <p class="note">본 절차는 기존 <b>기상특보 대응 행동절차</b> 체계와 동일한 판단 구조(외부 경보 → 사업장 영향 판정 → 옥내/옥외 조치 분기 → 해제·기록)를 따릅니다. 화학물질 확산 시나리오를 해당 매뉴얼의 별도 유형으로 편입할 것을 제안합니다.</p>
+  </section>
+
+  <footer>
+    <p class="src">
+      <b>출처</b><br>
+      뉴스핌 「[종합] 오산기지 백린 누출, 위험 크지 않아… 평택시, 주민 대피령 해제」 (2026. 7. 28. 20:19) ·
+      연합뉴스·한국일보·경향신문·경인일보·데일리안 (2026. 7. 28. 사고 보도) ·
+      주한미군 제51전투비행단 지상 사고발생 공지문(Ground Mishap Notice) 및 야간 추가 보도자료 ·
+      평택시 긴급재난문자 (17:37 발령 / 18:13 해제) ·
+      MET Norway 평택 시간별 예보 (2026. 7. 29.~30.) ·
+      기상청 육상 단기예보 ·
+      위험물안전관리법 시행령 [별표1]
+    </p>
+    <p class="src" style="margin-top:12px;">
+      본 문서는 공개 보도자료와 공개 기상자료를 근거로 작성한 <b>사내 상황판단 자료</b>이며, 의학적 처치는 응급의료 전문가의 판단에 우선하지 않습니다. 실제 노출이 의심되면 즉시 119에 신고하십시오.
+    </p>
+  </footer>
+
+</div>
+</body>
+</html>
